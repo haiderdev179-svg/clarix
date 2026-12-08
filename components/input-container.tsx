@@ -1,14 +1,13 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { AudioLines, ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 
 import {
   PromptInput,
   PromptInputBody,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
-import { SpeechInput } from "@/components/ai-elements/speech-input";
 import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -85,18 +84,6 @@ return (
         </div>
 
         <div className="flex items-center gap-2 shrink-0 mb-0.5">
-          <SpeechInput
-            className="shrink-0  h-10 w-10 bg-transparent text-white"
-            // type="button" keeps a mic click from submitting the form
-            type="button"
-            aria-label="Voice input"
-            onTranscriptionChange={(text) => {
-              setInput((prev) => `${prev.trimEnd()} ${text.trim()}`.trim());
-            }}
-            size="icon-lg"
-            variant="ghost"
-          />
-
           <button
             type="submit"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black hover:bg-[#ececec] transition-all"
