@@ -1,68 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Clarix 💬
 
-## Getting Started
+Clarix is an AI chat app with a choice of models, saved conversations, product search and a paid Pro plan. It's built with Next.js, LangGraph and Postgres.
 
-First, run the development server:
+## ✨ What it does
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Streams replies as the model writes them
+- Lets you switch models. GPT-5 mini and GPT-5 nano are free, and Gemini 3.1 Pro needs the Pro plan
+- Searches Google Shopping when you ask about a product and shows up to six results in a carousel
+- Saves each conversation to your account so you can come back to it
+- Signs you in with email and password, Google or GitHub
+- Sells the Pro plan through Polar and records the tokens used by each model call
+- Shows your plan and token usage on a profile page
+
+## 🧠 How a message flows
+
+```
+Browser (AI SDK useChat)
+   │  POST /api/chat
+   ▼
+Check session, thread owner and, for Pro models, subscription
+   ▼
+LangGraph agent
+   callLlm ──► tools (display_products) ──► END
+      │
+      └──► END
+   │
+   ├── conversation state  ──► Postgres (LangGraph checkpointer)
+   └── token counts        ──► Polar usage events
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The product tool returns its results straight to the interface, which renders them as a carousel.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ⚙️ Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Part | Tools |
+|---|---|
+| App | Next.js 16, React 19, TypeScript, Tailwind CSS |
+| AI | LangGraph, LangChain, Vercel AI SDK, OpenAI, Gemini |
+| Data | Postgres, Drizzle ORM |
+| Auth and payments | Better Auth, Polar |
+| Search | SerpApi (Google Shopping) |
 
-## Learn More
+## 🚀 Run it locally
 
-To learn more about Next.js, take a look at the following resources:
+You need Node.js 20.9 or later, pnpm, Docker, and accounts for OpenAI, Gemini, SerpApi and Polar (sandbox).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 1. Install
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+git clone https://github.com/haiderdev179-svg/clarix.git
+cd clarix
+pnpm install
+```
 
-## Deploy on Vercel
+### 2. Add a `.env` file
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mydb
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+BETTER_AUTH_SECRET=any-long-random-string
+BETTER_AUTH_URL=http://localhost:3000
 
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
 
-<!-- -------------------------------------------------- -->
-## Setup Frontend Ui
+OPENAI_API_KEY=
+GEMINI_API_KEY=
+SERP_API_KEY=
+POLAR_ACCESS_TOKEN=
+```
 
-# SEtup Docker
+For Google and GitHub sign-in, set the callback URLs to `http://localhost:3000/api/auth/callback/google` and `http://localhost:3000/api/auth/callback/github`.
 
-# Installed Drizzle + Drizzle dependencies
-pnpm add drizzle-orm@rc pg
-pnpm add -D drizzle-kit@rc tsx @types/pg
+### 3. Set up Polar
 
-# Connect Drizzle ORM to the database
+The app uses the Polar sandbox and creates a Polar customer at sign-up, so it needs a valid sandbox token.
 
-# Create Database tables
- npx @better-auth/cli generate
-  npx @better-auth/cli migrate
+1. Create a product for the Pro plan.
+2. Replace the product ID in `lib/auth.ts` and `components/upgrade-component.tsx` with yours.
+3. To see usage on the profile page, create a meter for the `llm_tokens` event that adds up `total_tokens`.
 
-#  Create & Setup drizzle.config.ts
+### 4. Set up the database
 
-# Created script is package.json
-"migration:generate": "npx drizzle-kit generate --config=drizzle.config.ts",
-"migration:migrate": "npx drizzle-kit migrate --config=drizzle.config.ts"
+```bash
+docker compose up -d
+pnpm migration:migrate
+```
 
-# Enabled email & password in lib/auth.ts
-   emailAndPassword: {
-    enabled: true,
-   },
+The LangGraph checkpoint tables need creating once. In `app/api/chat/graph.ts`, uncomment the `checkpointer.setup()` block, send one message, then comment it out again. The first message may fail while the tables are being created.
 
-# ======= Missed few commits will update later
+### 5. Start
 
-# using ai sdk for streaming
-pnpm add @ai-sdk/react
+```bash
+pnpm dev
+```
+
+Open http://localhost:3000.
+
+## 📁 Where things are
+
+```
+app/api/chat/     agent graph, models, tools, chat route
+app/(chat)/       chat, thread and profile pages
+components/       chat interface and product carousel
+db/schema/        Drizzle tables
+lib/              auth, Polar and thread helpers
+```
+
+## 🚧 Known limitations
+
+- Claude 4 Sonnet appears in the model picker but isn't connected yet, so requests to it are rejected.
+- Token usage is recorded and displayed, but the app doesn't block requests when a quota runs out.
+- Polar is fixed to sandbox mode in `lib/auth.ts`.
+- Product search defaults to Pakistan unless you name another location.
