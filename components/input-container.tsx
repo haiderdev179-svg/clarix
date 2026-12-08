@@ -87,7 +87,12 @@ return (
         <div className="flex items-center gap-2 shrink-0 mb-0.5">
           <SpeechInput
             className="shrink-0  h-10 w-10 bg-transparent text-white"
-            onTranscriptionChange={(text) => { }}
+            // type="button" keeps a mic click from submitting the form
+            type="button"
+            aria-label="Voice input"
+            onTranscriptionChange={(text) => {
+              setInput((prev) => `${prev.trimEnd()} ${text.trim()}`.trim());
+            }}
             size="icon-lg"
             variant="ghost"
           />
