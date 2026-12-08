@@ -1,6 +1,5 @@
 import { Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 
 export interface Product {
   id: string | number;
@@ -56,12 +55,6 @@ export function ProductCarousel({
           Top shopping results for{" "}
           <span className="font-semibold text-primary">"{query}"</span>
         </h3>
-        <Badge
-          variant="secondary"
-          className="text-[10px] uppercase tracking-wider font-semibold"
-        >
-          Sponsored
-        </Badge>
       </div>
 
       {/* Scrollable container setup for the carousel */}

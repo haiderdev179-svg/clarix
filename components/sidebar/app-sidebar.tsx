@@ -1,4 +1,4 @@
-import { Search, LayoutGrid, Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2 } from "lucide-react";
 
 import {
   Sidebar,
@@ -54,8 +54,6 @@ export async function AppSidebar({
           <SidebarMenu className="gap-0">
             {[
               { title: "New chat", icon: Plus, href: "/" },
-              { title: "Search", icon: Search, href: "/" },
-              { title: "Images", icon: LayoutGrid, href: "/" },
             ].map((item) => (
               <SidebarMenuItem
                 key={item.title}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { Plus, AudioLines, ArrowUp } from "lucide-react";
+import { AudioLines, ArrowUp } from "lucide-react";
 
 import {
   PromptInput,
@@ -73,14 +73,7 @@ return (
       }}
     >
       <PromptInputBody className="flex items-end w-full">
-        <button
-          type="button" 
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[#b4b4b4] hover:bg-[#3f3f3f] transition-colors mb-0.5"
-        >
-          <Plus size={24} strokeWidth={1.5} />
-        </button>
-
-        <div className="flex-1 min-w-0 items-center justify-center w-full h-full">
+        <div className="flex-1 min-w-0 items-center justify-center w-full h-full pl-3">
           <PromptInputTextarea
             onChange={(e) => {
               setInput(e.target.value);
