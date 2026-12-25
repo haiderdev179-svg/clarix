@@ -102,4 +102,30 @@ export const productTool = tool(
     },
 );
 
-export const tools = [productTool];
+export const timeTool = tool(
+    async ({ timeZone }) => {
+        try {
+            const now = new Intl.DateTimeFormat("en-US", {
+                timeZone,
+                dateStyle: "full",
+                timeStyle: "short",
+            }).format(new Date());
+
+            return `Current date and time in ${timeZone}: ${now}`;
+        } catch {
+            return `Unknown time zone: ${timeZone}. Use an IANA name such as Europe/Paris.`;
+        }
+    },
+    {
+        name: "get_current_time",
+        description:
+            "Get the current date and time in a time zone. Use it whenever the user asks for the time or today's date.",
+        schema: z.object({
+            timeZone: z
+                .string()
+                .describe("IANA time zone name, e.g. Europe/Paris or Asia/Karachi"),
+        }),
+    },
+);
+
+export const tools = [productTool, timeTool];

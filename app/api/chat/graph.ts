@@ -86,4 +86,8 @@ export const agent = new StateGraph(MessagesState)
 .addConditionalEdges('callLlm', shouldContinue, {
   __end__: END,
   tools: "tools",
+})//the product carousel is shown directly; other tool results go back to the LLM so it can answer
+.addConditionalEdges('tools', (state) => state.messages.at(-1)?.name === "display_products" ? "__end__" : "callLlm", {
+  __end__: END,
+  callLlm: "callLlm",
 }).compile({checkpointer});
