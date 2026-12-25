@@ -35,7 +35,7 @@ function createChat(){
 
 export const useChatStore = create<ChatStoreState>((set)=> ({
     chatInstance: createChat(),
-    selectedModel: "gpt-5-mini",
+    selectedModel: "gpt-5.4-mini",
     setSelectedModel: (modelId)=> {
       set({selectedModel: modelId})
     }

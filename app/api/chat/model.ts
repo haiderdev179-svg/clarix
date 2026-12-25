@@ -4,7 +4,7 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 type ModelProvider =  'openai' | 'google' | 'anthropic';
 type ModelTier = 'free' | 'subscription' ;
 
-export type ModelId = 'gpt-5-mini' | 'gpt-5-nano' | 'gemini-3.1-pro-preview' | 'gemini-2.0-flash';
+export type ModelId = 'gpt-5.4-mini' | 'gpt-5.4-nano' | 'gemini-3.1-pro-preview' | 'gemini-2.0-flash';
 
 type ModelConfig = {
     provider: ModelProvider;
@@ -13,15 +13,15 @@ type ModelConfig = {
 }
 
 export const MODEL_REGISTRY : Record<ModelId, ModelConfig> = {
-    'gpt-5-mini': {
+    'gpt-5.4-mini': {
         provider: 'openai',
         tier: 'free',
-        options: {reasoning: {effort: 'minimal'}},
+        options: {reasoning: {effort: 'none'}},
     },
-    'gpt-5-nano': {
+    'gpt-5.4-nano': {
         provider: 'openai',
         tier: 'free',
-        options: { reasoning: { effort: 'minimal' } },
+        options: { reasoning: { effort: 'none' } },
     },
     'gemini-3.1-pro-preview': {
         provider: 'google',
@@ -37,7 +37,7 @@ export const MODEL_REGISTRY : Record<ModelId, ModelConfig> = {
 
 function getDefaultModel(){
     return new ChatOpenAI({
-        model: "gpt-5-nano",
+        model: "gpt-5.4-nano",
         maxTokens: undefined,
         timeout: undefined,
         maxRetries: 2,
