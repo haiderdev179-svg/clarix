@@ -1,14 +1,15 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Loader2, Paperclip } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   PromptInput,
   PromptInputBody,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
@@ -22,6 +23,25 @@ function InputContainer() {
   const { selectedModel } = useChatStore();
  
   const [input, setInput] = useState('');
+
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+
+  async function uploadPdf(file: File) {
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/documents", { method: "POST", body: form });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Upload failed.");
+      toast.success(`${file.name} saved (${data.pages} pages).`);
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  }
 
   //Using useRouter() for redirecting the user to new thread conversation page after enter any word or keyword
   const router = useRouter();  //Note: useRouter() runs on client side
@@ -72,6 +92,27 @@ return (
       }}
     >
       <PromptInputBody className="flex items-end w-full">
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/pdf"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ""; // so the same file can be picked again
+            if (file) uploadPdf(file);
+          }}
+        />
+        <button
+          type="button"
+          aria-label="Upload a PDF"
+          title="Upload a PDF"
+          disabled={uploading}
+          onClick={() => fileInput.current?.click()}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-300 hover:bg-[#424242] disabled:opacity-50 transition-all mb-0.5"
+        >
+          {uploading ? <Loader2 className="animate-spin" /> : <Paperclip />}
+        </button>
         <div className="flex-1 min-w-0 items-center justify-center w-full h-full pl-3">
           <PromptInputTextarea
             onChange={(e) => {
