@@ -64,6 +64,11 @@ export default function LoginForm() {
           onSuccess: (ctx)=> {
             setIsLoading(false);
             toast.success("Logged In Successfully🥳");
+            // another app (such as Claude) sent the user here: continue its request
+            if (new URLSearchParams(window.location.search).has("client_id")) {
+              window.location.assign(`/api/auth/mcp/authorize${window.location.search}`);
+              return;
+            }
             router.push('/');
           },
           onError: (ctx)=> {
