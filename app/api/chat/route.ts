@@ -9,6 +9,7 @@ import { createUIMessageStreamResponse } from "ai";
 import { toUIMessageStream } from "@ai-sdk/langchain";
 import { waitUntil } from "@vercel/functions";
 import { MODEL_REGISTRY, ModelId } from "./model";
+import { usageOf } from "@/lib/usage";
 
 export async function POST(request: Request) {
 
@@ -22,6 +23,19 @@ export async function POST(request: Request) {
     return new Response("Forbidden: You don't have access to this response☹️", { status: 403 })
   };
 
+
+  // stop before spending anything if the token limit is used up
+  try {
+    const meters = await polarClient.customerMeters.list({
+      externalCustomerId: authData.user.id,
+    });
+    if (usageOf(meters.result.items[0]).isOverLimit) {
+      return new Response("You've used all your tokens. See your profile page for your usage.", { status: 429 });
+    }
+  } catch (error) {
+    // if Polar can't be reached, let the message through instead of breaking the chat
+    console.error("Usage check failed:", error);
+  }
 
   //todo: check if thread exists if not create a new one
 

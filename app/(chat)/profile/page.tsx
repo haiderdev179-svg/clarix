@@ -16,6 +16,7 @@ import { CalendarDays, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import { authClient } from "@/lib/authClient";
 import { useQuery } from "@tanstack/react-query";
 import { getCustomMeters, isUserHaveSubscription } from "@/lib/polar";
+import { usageOf } from "@/lib/usage";
 
 export default function ChatbotUserProfile() {
   
@@ -43,6 +44,7 @@ export default function ChatbotUserProfile() {
 
 
  const user = session.user;
+ const usage = usageOf(usageData);
 
 
 
@@ -154,7 +156,7 @@ export default function ChatbotUserProfile() {
                   <Zap className="h-4 w-4" /> Monthly Limit
                 </div>
                 <p className="text-xl font-semibold pt-2">
-                  {usageData.creditedUnits}
+                  {usage.limit}
                 </p>
               </div>
 
@@ -163,23 +165,23 @@ export default function ChatbotUserProfile() {
                   Current Usage
                 </div>
                 <p className="text-xl font-semibold pt-2">
-                  {usageData.consumedUnits}
+                  {usage.used}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-muted/40 border">
                 <div className="text-muted-foreground text-sm">Remaining</div>
                 <p className="text-xl font-semibold pt-2">
-                  {usageData.balance}
+                  {usage.remaining}
                 </p>
               </div>
             </div>
 
             <div className="space-y-3">
-              <Progress value={(usageData.consumedUnits / usageData.creditedUnits) * 100} className="h-3 rounded-xl" />
+              <Progress value={usage.percent} className="h-3 rounded-xl" />
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
-                  {((usageData.consumedUnits / usageData.creditedUnits) * 100).toFixed(1)}% of monthly quota used
+                  {usage.percent.toFixed(1)}% of monthly quota used
                 </span>
                 <span className="font-medium">Resets on Month End</span>
               </div>

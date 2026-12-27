@@ -63,13 +63,9 @@ function InputContainer() {
   chat: chatInstance,
  });
 
- if (error) {
-  alert("Error: " + error.message);
-  return <div className="text-red-500">Error: {error.message}</div>;
-}
-
 return (
   <div className="flex flex-col items-center w-full max-w-200 mx-auto pb-6">
+    {error && <p role="alert" className="mb-2 text-sm text-red-400">{error.message}</p>}
     <PromptInput
       className="w-full bg-[#2f2f2f] rounded-[32px]"
       onSubmit={async (message) => {
@@ -82,6 +78,8 @@ return (
             }
           });
           setInput("");
+          // a refused message has no chat to open
+          if (chatInstance.status === "error") return;
           // we are on home page, Redirecting to the new thread id
           if (!finalThreadUrlId) {
             router.push(`/chat/${finalThreadId}`);
