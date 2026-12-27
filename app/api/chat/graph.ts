@@ -5,6 +5,7 @@ import { getDynamicModel } from "./model";
 import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres"
 import { ToolNode } from "@langchain/langgraph/prebuilt"
 import { productTool, tools } from "./tool";
+import { systemPrompt } from "./prompt";
 import { ingestEventToPolar } from "@/lib/polar"
 import { waitUntil } from "@vercel/functions";
 
@@ -19,7 +20,7 @@ const llmCall: GraphNode<typeof MessagesState> = async (state, runtime) => {
   const modelWithTools = model.bindTools(tools);
 
   const response = await modelWithTools.invoke([
-    new SystemMessage("You are a helpful assistant."),
+    new SystemMessage(systemPrompt()),
     ...state.messages,
   ]);
 

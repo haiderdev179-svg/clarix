@@ -2,6 +2,7 @@ import * as z from "zod";
 import { getJson } from "serpapi";
 import { tool } from "@langchain/core/tools";
 import { searchDocuments } from "@/lib/documents";
+import { webSearchTool } from "./web-search";
 
 type ProductFromAPI = {
     product_id: string;
@@ -154,4 +155,4 @@ export const documentTool = tool(
     },
 );
 
-export const tools = [productTool, timeTool, documentTool];
+export const tools = [productTool, timeTool, documentTool, webSearchTool];
