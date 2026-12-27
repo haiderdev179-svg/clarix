@@ -55,7 +55,7 @@ const llmCall: GraphNode<typeof MessagesState> = async (state, runtime) => {
 
 //adding memory to LLM (this is an inmemory store)
 // const checkpointer = new MemorySaver();
-const checkpointer = PostgresSaver.fromConnString(process.env.DATABASE_URL!);
+export const checkpointer = PostgresSaver.fromConnString(process.env.DATABASE_URL!);
 
 //doing this only one time  
 // (async ()=> {

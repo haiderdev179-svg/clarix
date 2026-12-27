@@ -13,13 +13,7 @@ import { cn } from "@/lib/utils";
 import { Skeleton } from "../ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { fetchThreads } from "@/lib/threads";
-import Link from "next/link";
-
-type Thread = {
-  title: string;
-  id: string;
-  createdAt: Date;
-};
+import { ThreadItem, type Thread } from "./thread-item";
 
 
 
@@ -63,25 +57,7 @@ if (isLoading) {
   {data?.length === 0 ? (
     <span className="pl-3">No recent chats</span>
   ) : (
-    data?.map((thread) => {
-      return (
-        <SidebarMenuItem
-          key={thread.id}
-          className="group/item relative"
-        >
-          <Link href={`/chat/${thread.id}`}>          
-          <SidebarMenuButton
-            className={cn(
-              "h-9 rounded-lg transition-all px-3 pr-10 cursor-pointer",
-              "hover:bg-transparent",
-            )}
-          >
-            <span>{thread.title}</span>
-          </SidebarMenuButton>
-          </Link>
-        </SidebarMenuItem>
-      );
-    })
+    data?.map((thread) => <ThreadItem key={thread.id} thread={thread} />)
   )}
 </>
 

@@ -29,6 +29,13 @@
       "when": 1798206187168,
       "tag": "0003_add_oauth",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798347168322,
+      "tag": "0004_needy_roughhouse",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ export const thread = pgTable("thread", {
   title: text("text").notNull(),
   userId: text("user_id").notNull().references(()=> schema.user.id, {onDelete: "cascade"}), //OnDelete: cascade means if user is deleted it's threads delete also
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  pinnedAt: timestamp("pinned_at"), // empty = not pinned
   updatedAt: timestamp("updated_at")
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
