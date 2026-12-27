@@ -4,35 +4,14 @@ import { cosineDistance, eq } from "drizzle-orm";
 import { extractText, getDocumentProxy } from "unpdf";
 import { db } from "@/db";
 import { document, documentChunk } from "@/db/schema/document-schema";
+import { splitText } from "@/lib/split-text";
 
-const CHUNK_SIZE = 800;
-const CHUNK_OVERLAP = 150;
 const MAX_CHUNKS = 500; // limits the embedding cost of one upload
 
 export const embeddings = new OpenAIEmbeddings({
   model: "text-embedding-3-small",
   apiKey: process.env.OPENAI_API_KEY,
 });
-
-// Cuts text into overlapping pieces, ending each piece at a space where possible
-export function splitText(text: string) {
-  const clean = text.replace(/\s+/g, " ").trim();
-  const chunks: string[] = [];
-
-  let start = 0;
-  while (start < clean.length) {
-    let end = start + CHUNK_SIZE;
-    if (end < clean.length) {
-      const space = clean.lastIndexOf(" ", end);
-      if (space > start + CHUNK_OVERLAP) end = space;
-    }
-    chunks.push(clean.slice(start, end).trim());
-    if (end >= clean.length) break;
-    start = end - CHUNK_OVERLAP;
-  }
-
-  return chunks;
-}
 
 // The chunks closest in meaning to the question, only from this user's PDFs
 export async function searchDocuments(userId: string, query: string, limit = 5) {
